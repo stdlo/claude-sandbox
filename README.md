@@ -1,8 +1,8 @@
 # claude-sandbox
 
 The container image Claude Code runs in. A small Debian 13 base, pinned by digest, gives the standard Linux layout
-that downloaded programs expect. Every tool comes from Nix, all from one pinned nixpkgs revision: git, `gh`,
-Python, ripgrep, jq, ShellCheck, fish, sops, age, and the everyday shell and debugging tools. Nothing in it reaches a
+that downloaded programs expect. Every tool comes from Nix, all from one pinned nixpkgs revision: git, `gh`, Python,
+ripgrep, fd, jq, ShellCheck, fish, sops, age, and the everyday shell and debugging tools. Nothing in it reaches a
 cluster or a database server. Claude Code runs as the non-root user `claude` (uid 1000, home `/home/claude`) in
 `/workspace`, a mount of the folder that holds the repos Claude may work in.
 

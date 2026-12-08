@@ -48,10 +48,10 @@ RUN mkdir -p "$HOME/.config/nix" \
 # checks the zone resolves, since a missing one makes date print the TZ value's first part instead.
 RUN n="github:NixOS/nixpkgs/$NIXPKGS_REV" \
  && nix profile add \
-      "$n#git" "$n#gh" "$n#python3" "$n#ripgrep" "$n#jq" "$n#shellcheck" "$n#fish" "$n#sops" "$n#age" \
+      "$n#git" "$n#gh" "$n#python3" "$n#ripgrep" "$n#fd" "$n#jq" "$n#shellcheck" "$n#fish" "$n#sops" "$n#age" \
       "$n#gnupatch" "$n#procps" "$n#file" "$n#gnumake" "$n#zip" "$n#unzip" "$n#less" "$n#tree" "$n#tzdata^out" \
       "$n#dig" "$n#netcat-openbsd" "$n#lsof" "$n#strace" "$n#sqlite" \
- && git --version && gh --version && python3 --version && rg --version && date +%Z | grep -x "P[SD]T"
+ && git --version && gh --version && python3 --version && rg --version && fd --version && date +%Z | grep -x "P[SD]T"
 
 # Claude Code, its native build.
 RUN curl -fsSL https://claude.ai/install.sh | bash \
