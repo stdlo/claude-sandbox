@@ -8,20 +8,29 @@ cluster or a database server. Claude Code runs as the non-root user `claude` (ui
 
 ## A repo's own tools
 
-The image carries no language toolchain. A repo brings its own through Nix:
+The image puts no language toolchain on `PATH`. A repo brings its own through Nix:
 
 - A repo with a `flake.nix`: `nix develop` gives a shell with exactly what its `flake.lock` pins, and
   `nix develop -c <command>` runs one command in it.
-- Anything else: `nix shell nixpkgs#nodejs_24 -c npm test`, for example, gives a tool for one command.
+- Anything else: `nix shell nixpkgs#nodejs_26 -c npm test`, for example, gives a tool for one command.
+
+The flake name `nixpkgs` means the image's pinned revision, from the user's registry; the global registry is off, so
+`nixpkgs#…` never changes with a registry fetched live.
+
+For the factory's checks, which run in a fresh container with nothing kept in `/nix`, the store already holds what
+they ask for, built from that revision: `nodejs_26`, `chromium`, and `dejavu_fonts`, about 1.5 GiB unpacked. They
+are kept by GC roots under `~/.local/state/check-tools`, not in the profile, so they aren't on `PATH`: a check
+still names each tool it needs, and `nix shell nixpkgs#nodejs_26` or `nix build nixpkgs#chromium` finds it
+without a download. The build fails if `nixpkgs#chromium` names a path that isn't already in the store.
 
 Nix is single-user, with flakes on and its build sandbox off (as in Nix's own container image, since a container
 can't usually create the namespaces it needs). The store, `/nix`, is the container's own and shared with no other.
 
 ## Updating
 
-Every tool moves together: bump `NIXPKGS_REV` in the Dockerfile. The base moves by its digest, and each build
-applies Debian's security fixes released since. Claude Code is the
-current release at each build; the weekly build keeps it fresh.
+Every tool moves together: bump `NIXPKGS_REV` in the Dockerfile. That also moves what `nixpkgs` means and the
+checks' tools in the store. The base moves by its digest, and each build applies Debian's security fixes released
+since. Claude Code is the current release at each build; the weekly build keeps it fresh.
 
 ## Running it
 
@@ -61,3 +70,6 @@ run it again after a restart.
 
 GitHub Actions builds every push to any branch, natively for amd64 and arm64, tagged `sha-<7 characters>`; `main`
 also moves `latest`. A weekly build on Mondays picks up Claude Code's newest release.
+
+The image now carries the factory checks' Node, Chromium, and font in its store, about 1.5 GiB more, and
+`nixpkgs#…` resolves to the pinned revision instead of the newest one.
