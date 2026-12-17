@@ -18,10 +18,12 @@ The flake name `nixpkgs` means the image's pinned revision, from the user's regi
 `nixpkgs#…` never changes with a registry fetched live.
 
 For the factory's checks, which run in a fresh container with nothing kept in `/nix`, the store already holds what
-they ask for, built from that revision: `nodejs_26`, `chromium`, and `dejavu_fonts`, about 1.5 GiB unpacked. They
-are kept by GC roots under `~/.local/state/check-tools`, not in the profile, so they aren't on `PATH`: a check
-still names each tool it needs, and `nix shell nixpkgs#nodejs_26` or `nix build nixpkgs#chromium` finds it
-without a download. The build fails if `nixpkgs#chromium` names a path that isn't already in the store.
+they ask for, built from that revision: `nodejs_26`, `chromium`, `dejavu_fonts`, and `go`, about 2.1 GiB unpacked,
+part of it shared with the everyday tools. They are kept by GC roots under `~/.local/state/check-tools`, not in the
+profile, so they aren't on `PATH`: a check still names each tool it needs, and `nix shell nixpkgs#go` or
+`nix build nixpkgs#chromium` finds it without a download. The build fails if any of them names a path that isn't
+already in the store. The revision's `go` must be at least the `go` line of the workspace's Go modules, or Go
+downloads the newer toolchain itself at each check.
 
 Nix is single-user, with flakes on and its build sandbox off (as in Nix's own container image, since a container
 can't usually create the namespaces it needs). The store, `/nix`, is the container's own and shared with no other.
@@ -73,3 +75,6 @@ also moves `latest`. A weekly build on Mondays picks up Claude Code's newest rel
 
 The image now carries the factory checks' Node, Chromium, and font in its store, about 1.5 GiB more, and
 `nixpkgs#…` resolves to the pinned revision instead of the newest one.
+
+The image now carries the factory checks' Go too, at 1.27 from a newer nixpkgs revision, which also moves Node 26
+to 26.15 and Chromium to 159.

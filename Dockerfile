@@ -5,7 +5,7 @@ FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f0
 
 # Bump NIXPKGS_REV to update every tool at once.
 ARG NIX_VERSION=2.35.4
-ARG NIXPKGS_REV=1d060086d60cb76a40cf37109f979d88a5bd6396
+ARG NIXPKGS_REV=23bf3288d87fd6d46b0f2ef6e7050b770839f5d6
 
 # Debian's security fixes since the pinned base, only what the Nix installer needs, the non-root user, and the
 # mount point for the workspace folder.
@@ -57,13 +57,14 @@ RUN n="github:NixOS/nixpkgs/$NIXPKGS_REV" \
  && git --version && gh --version && python3 --version && rg --version && fd --version && date +%Z | grep -x "P[SD]T"
 
 # What the factory's checks ask Nix for, built from the pinned revision so a check's `nix shell nixpkgs#nodejs_26`
-# or `nix build nixpkgs#chromium` finds it in the store instead of downloading it; about 1.5 GiB unpacked. Checks
-# still name what they need: these are kept only by GC roots under ~/.local/state/check-tools, not in the profile,
-# so they aren't on PATH, and they move with NIXPKGS_REV like every other tool. The build fails if the nixpkgs
-# name resolves to anything not already in the store.
+# or `nix build nixpkgs#chromium` finds it in the store instead of downloading it; about 2.1 GiB unpacked, part of
+# it shared with the everyday tools. Checks still name what they need: these are kept only by GC roots under
+# ~/.local/state/check-tools, not in the profile, so they aren't on PATH, and they move with NIXPKGS_REV like every
+# other tool. The build fails if the nixpkgs name resolves to anything not already in the store. The pinned
+# revision's go must be at least the go line of the workspace's modules, or Go downloads a newer toolchain itself.
 RUN n="github:NixOS/nixpkgs/$NIXPKGS_REV" roots="$HOME/.local/state/check-tools" \
  && mkdir -p "$roots" \
- && for tool in nodejs_26 chromium dejavu_fonts; do \
+ && for tool in nodejs_26 chromium dejavu_fonts go; do \
       nix build --out-link "$roots/$tool" "$n#$tool" \
       && nix path-info "$(nix eval --raw "nixpkgs#$tool.outPath")" || exit 1; \
     done
